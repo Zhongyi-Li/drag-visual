@@ -8,7 +8,7 @@
 
 ## 更新部署
 
-本次新增 `DatabaseDatasetRecord` 表。Windows 仍按原部署流程执行 `prisma/migrate-postgresql.ps1`，它会自动执行新增 SQL 迁移；开发环境使用 `pnpm prisma:migrate:deploy`。无需新增 npm 依赖，使用项目现有的 mysql2 和 pg 驱动。
+本次新增 `DatabaseDatasetRecord` 表。部署环境使用 `pnpm prisma:migrate:deploy` 执行新增 SQL 迁移。无需新增 npm 依赖，使用项目现有的 mysql2 和 pg 驱动。
 
 ## 凭据存储
 
@@ -16,7 +16,7 @@
 
 可设置 `DATABASE_CONNECTION_KEY` 为 Base64 编码的 32 字节随机密钥。没有配置时，系统首次保存数据源会在应用根目录生成 `.runtime/database-connection.key`，并在后续启动时复用。该文件已加入 Git 忽略规则。
 
-Windows 文件位于 `C:\zhbi\.runtime\database-connection.key`，不在 `apps` 的镜像更新范围内。部署更新时保留它；迁移主机或恢复应用数据库时，必须同时保留同一密钥，否则已有连接无法解密。该文件和 `.env` 一样不得加入制品或提交代码仓库。设置或更换环境变量密钥前，应确认现有连接使用的密钥，不能直接替换。
+部署更新时请保留 `.runtime/database-connection.key`；迁移主机或恢复应用数据库时，必须同时保留同一密钥，否则已有连接无法解密。该文件和 `.env` 一样不得加入制品或提交代码仓库。设置或更换环境变量密钥前，应确认现有连接使用的密钥，不能直接替换。
 
 ## 查询范围
 
