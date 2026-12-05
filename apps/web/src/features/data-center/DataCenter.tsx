@@ -17,20 +17,10 @@ import "./dataCenter.css";
 const errorMessage = (error: unknown): string => error instanceof Error ? error.message : "未知错误";
 
 // Older uploaded records used a `file-*` id while the current upload API uses
-// `uploaded-*`. Keep both forms editable and treat the small built-in catalog
-// as platform data; this also makes old records usable after an upgrade.
-const platformDatasetIds = new Set([
-  "retail-delivery-orders",
-  "retail-delivery-orders-v2",
-  "storage-turnover",
-  "storage-turnover-v1",
-  "order-profit-report",
-  "order-profit-report-v1",
-  "sg-storage",
-  "sg-storage-v1",
-]);
+// `uploaded-*`. Built-in public demo datasets use `demo-*` and external
+// database datasets use `database-*`; treat both as read-only catalog sources.
 const isUploadedDataset = (dataset: Pick<DatasetSummary, "id">): boolean =>
-  !dataset.id.startsWith("database-") && (dataset.id.startsWith("uploaded-") || !platformDatasetIds.has(dataset.id));
+  !dataset.id.startsWith("database-") && !dataset.id.startsWith("demo-");
 
 export const DataCenter = () => {
   const navigate = useNavigate();

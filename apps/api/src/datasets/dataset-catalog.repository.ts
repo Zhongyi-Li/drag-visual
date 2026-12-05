@@ -16,16 +16,7 @@ import type {
 import { Inject, Injectable, Logger } from "@nestjs/common";
 
 import type { DatasetRepository } from "./dataset.repository.js";
-import {
-  OrderProfitReportDatasetRepository,
-  ORDER_PROFIT_REPORT_DATASET_ID,
-  RetailOrderDatasetRepository,
-  RETAIL_ORDER_DATASET_ID,
-  SgStorageDatasetRepository,
-  SG_STORAGE_DATASET_ID,
-  StorageTurnoverDatasetRepository,
-  STORAGE_TURNOVER_DATASET_ID,
-} from "./retail-order-dataset.repository.js";
+import { DemoDatasetRepository, isDemoDatasetId } from "./demo-dataset.repository.js";
 import { UploadedDatasetRepository } from "./uploaded-dataset.repository.js";
 
 @Injectable()
@@ -33,14 +24,8 @@ export class DatasetCatalogRepository implements DatasetRepository {
   private readonly logger = new Logger(DatasetCatalogRepository.name);
 
   constructor(
-    @Inject(RetailOrderDatasetRepository)
-    private readonly retailOrders: RetailOrderDatasetRepository,
-    @Inject(StorageTurnoverDatasetRepository)
-    private readonly storageTurnover: StorageTurnoverDatasetRepository,
-    @Inject(OrderProfitReportDatasetRepository)
-    private readonly orderProfitReport: OrderProfitReportDatasetRepository,
-    @Inject(SgStorageDatasetRepository)
-    private readonly sgStorage: SgStorageDatasetRepository,
+    @Inject(DemoDatasetRepository)
+    private readonly demoDatasets: DemoDatasetRepository,
     @Inject(UploadedDatasetRepository)
     private readonly uploadedDatasets: UploadedDatasetRepository,
     @Inject(DatabaseDatasetRepository)
@@ -49,10 +34,7 @@ export class DatasetCatalogRepository implements DatasetRepository {
 
   async list(ownerId?: string): Promise<readonly DatasetSummary[]> {
     const sources: readonly { name: string; load: () => Promise<readonly DatasetSummary[]> }[] = [
-      { name: "retail-orders", load: () => this.retailOrders.list() },
-      { name: "storage-turnover", load: () => this.storageTurnover.list() },
-      { name: "order-profit-report", load: () => this.orderProfitReport.list() },
-      { name: "sg-storage", load: () => this.sgStorage.list() },
+      { name: "demo", load: () => this.demoDatasets.list() },
       { name: "database", load: () => this.databaseDatasets.list(ownerId) },
       { name: "uploaded", load: () => this.uploadedDatasets.list(ownerId) },
     ];
@@ -66,7 +48,8 @@ export class DatasetCatalogRepository implements DatasetRepository {
 
   async getSchema(id: string, ownerId?: string): Promise<Dataset | null> {
     if (id.startsWith("database-")) return this.databaseDatasets.getSchema(id, ownerId);
-    return (await this.catalogRepository(id)?.getSchema(id)) ?? this.uploadedDatasets.getSchema(id, ownerId);
+    if (isDemoDatasetId(id)) return this.demoDatasets.getSchema(id);
+    return this.uploadedDatasets.getSchema(id, ownerId);
   }
 
   async query(
@@ -75,21 +58,14 @@ export class DatasetCatalogRepository implements DatasetRepository {
     ownerId?: string,
   ): Promise<DatasetQueryResult | null> {
     if (id.startsWith("database-")) return this.databaseDatasets.query(id, request, ownerId);
-    return (await this.catalogRepository(id)?.query(id, request)) ?? this.uploadedDatasets.query(id, request, ownerId);
+    if (isDemoDatasetId(id)) return this.demoDatasets.query(id, request);
+    return this.uploadedDatasets.query(id, request, ownerId);
   }
 
   async getFieldOptions(id: string, fieldKey: string, search: string | undefined, limit: number, ownerId?: string): Promise<DatasetFieldOptions | null> {
     if (id.startsWith("database-")) return this.databaseDatasets.getFieldOptions(id, fieldKey, search, limit, ownerId);
-    return (await this.catalogRepository(id)?.getFieldOptions(id, fieldKey, search, limit))
-      ?? this.uploadedDatasets.getFieldOptions(id, fieldKey, search, limit, ownerId);
-  }
-
-  private catalogRepository(id: string): RetailOrderDatasetRepository | null {
-    if (id === RETAIL_ORDER_DATASET_ID) return this.retailOrders;
-    if (id === STORAGE_TURNOVER_DATASET_ID) return this.storageTurnover;
-    if (id === ORDER_PROFIT_REPORT_DATASET_ID) return this.orderProfitReport;
-    if (id === SG_STORAGE_DATASET_ID) return this.sgStorage;
-    return null;
+    if (isDemoDatasetId(id)) return this.demoDatasets.getFieldOptions(id, fieldKey, search, limit);
+    return this.uploadedDatasets.getFieldOptions(id, fieldKey, search, limit, ownerId);
   }
 
   async getDraft(id: string, ownerId?: string): Promise<DatasetDraft | null> {

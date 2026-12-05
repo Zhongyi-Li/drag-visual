@@ -8,6 +8,7 @@
     "prebuild": "pnpm --filter @drag-visual/contracts build && pnpm prisma:generate",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
+    "seed:demo": "tsx scripts/seed-demo-datasets.ts",
     "smoke:start": "node scripts/start-smoke.mjs",
     "pretypecheck": "pnpm --filter @drag-visual/contracts build && pnpm prisma:generate",
     "typecheck": "tsc -p tsconfig.json --noEmit",

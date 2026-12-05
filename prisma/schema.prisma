@@ -133,3 +133,76 @@ model UserPreference {
 
   user              UserRecord @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
+
+model DemoRetailOrder {
+  id             Int      @id @default(autoincrement())
+  orderNo        String   @unique
+  orderDate      DateTime
+  channel        String
+  region         String
+  city           String
+  storeName      String
+  category       String
+  skuName        String
+  orderStatus    String
+  customerType   String
+  quantity       Int
+  unitPrice      Float
+  orderAmount    Float
+  discountAmount Float
+  paidAmount     Float
+  grossProfit    Float
+
+  @@index([orderDate])
+  @@index([region, channel])
+  @@map("demo_retail_orders")
+}
+
+model DemoInventoryTurnover {
+  id             Int      @id @default(autoincrement())
+  statDate       DateTime
+  statMonth      String
+  warehouseName  String
+  region         String
+  category       String
+  skuCode        String
+  skuName        String
+  openingQty     Int
+  inboundQty     Int
+  outboundQty    Int
+  closingQty     Int
+  inventoryValue Float
+  turnoverDays   Float
+  turnoverRate   Float
+  stockoutCount  Int
+  stockStatus    String
+
+  @@index([statDate])
+  @@index([warehouseName, category])
+  @@map("demo_inventory_turnover")
+}
+
+model DemoStoreProfit {
+  id             Int      @id @default(autoincrement())
+  statDate       DateTime
+  statMonth      String
+  region         String
+  city           String
+  storeName      String
+  storeType      String
+  revenue        Float
+  cogs           Float
+  grossProfit    Float
+  grossMarginPct Float
+  laborCost      Float
+  rentCost       Float
+  marketingCost  Float
+  netProfit      Float
+  netMarginPct   Float
+  orderCount     Int
+  avgOrderValue  Float
+
+  @@index([statDate])
+  @@index([region, storeType])
+  @@map("demo_store_profit")
+}

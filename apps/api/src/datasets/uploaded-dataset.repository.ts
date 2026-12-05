@@ -25,16 +25,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma, type UploadedDatasetRecord } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { DatasetInvalidResponseError, DatasetNameConflictError, DatasetQueryInvalidError } from "./dataset.errors.js";
-import {
-  ORDER_PROFIT_REPORT_DATASET_ID,
-  OrderProfitReportDatasetRepository,
-  RETAIL_ORDER_DATASET_ID,
-  RetailOrderDatasetRepository,
-  SG_STORAGE_DATASET_ID,
-  SgStorageDatasetRepository,
-  STORAGE_TURNOVER_DATASET_ID,
-  StorageTurnoverDatasetRepository,
-} from "./retail-order-dataset.repository.js";
+import { DemoDatasetRepository, isDemoDatasetId } from "./demo-dataset.repository.js";
 
 type DatasetRow = DatasetQueryResultValue["rows"][number];
 
@@ -280,10 +271,7 @@ const aggregateRows = (
 export class UploadedDatasetRepository {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
-    @Inject(RetailOrderDatasetRepository) private readonly retailOrders: RetailOrderDatasetRepository,
-    @Inject(StorageTurnoverDatasetRepository) private readonly storageTurnover: StorageTurnoverDatasetRepository,
-    @Inject(OrderProfitReportDatasetRepository) private readonly orderProfitReport: OrderProfitReportDatasetRepository,
-    @Inject(SgStorageDatasetRepository) private readonly sgStorage: SgStorageDatasetRepository,
+    @Inject(DemoDatasetRepository) private readonly demoDatasets: DemoDatasetRepository,
   ) {}
 
   async list(ownerId?: string): Promise<readonly DatasetSummary[]> {
@@ -679,12 +667,8 @@ export class UploadedDatasetRepository {
     return { dataset: currentDataset, result: currentResult };
   }
 
-  private platformRepository(id: string): RetailOrderDatasetRepository | null {
-    if (id === RETAIL_ORDER_DATASET_ID) return this.retailOrders;
-    if (id === STORAGE_TURNOVER_DATASET_ID) return this.storageTurnover;
-    if (id === ORDER_PROFIT_REPORT_DATASET_ID) return this.orderProfitReport;
-    if (id === SG_STORAGE_DATASET_ID) return this.sgStorage;
-    return null;
+  private platformRepository(id: string): DemoDatasetRepository | null {
+    return isDemoDatasetId(id) ? this.demoDatasets : null;
   }
 
   private toUploadedDataset(record: UploadedDatasetRecord): UploadedDataset {

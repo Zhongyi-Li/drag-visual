@@ -28,14 +28,6 @@ import {
   DatasetNotFoundError,
   DatasetQueryInvalidError,
 } from "./dataset.errors.js";
-import {
-  ORDER_PROFIT_REPORT_DATASET_ID,
-  RETAIL_ORDER_DATASET_ID,
-  STORAGE_TURNOVER_DATASET_ID,
-  validateOrderProfitReportResultLimit,
-  validateRetailOrderResultLimit,
-  validateStorageTurnoverResultLimit,
-} from "./retail-order-dataset.repository.js";
 
 export {
   DatasetInvalidResponseError,
@@ -93,11 +85,6 @@ export class DatasetService {
     const filters = this.combinedFilters(request);
     this.validateFilters(dataset.fields, filters);
     this.validateAggregation(dataset.fields, request.aggregation);
-    if ((id === RETAIL_ORDER_DATASET_ID && !validateRetailOrderResultLimit(request.parameters))
-      || (id === STORAGE_TURNOVER_DATASET_ID && !validateStorageTurnoverResultLimit(request.parameters))
-      || (id === ORDER_PROFIT_REPORT_DATASET_ID && !validateOrderProfitReportResultLimit(request.parameters))) {
-      throw new DatasetQueryInvalidError();
-    }
     const { globalFilters: _globalFilters, componentFilters: _componentFilters, ...repositoryRequest } = request;
     const result = await this.repository.query(id, { ...repositoryRequest, ...(filters === undefined ? {} : { filters }) }, ownerId);
     if (!result) throw new DatasetNotFoundError(id);

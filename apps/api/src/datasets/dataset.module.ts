@@ -10,12 +10,7 @@ import { DatasetUploadController } from "./dataset-upload.controller.js";
 import { DatasetUploadService } from "./dataset-upload.service.js";
 import { DatasetCatalogRepository } from "./dataset-catalog.repository.js";
 import { DATASET_REPOSITORY } from "./dataset.repository.js";
-import {
-  OrderProfitReportDatasetRepository,
-  RetailOrderDatasetRepository,
-  SgStorageDatasetRepository,
-  StorageTurnoverDatasetRepository,
-} from "./retail-order-dataset.repository.js";
+import { DemoDatasetRepository } from "./demo-dataset.repository.js";
 import { DatasetService } from "./dataset.service.js";
 import { UploadedDatasetRepository } from "./uploaded-dataset.repository.js";
 
@@ -26,10 +21,7 @@ import { UploadedDatasetRepository } from "./uploaded-dataset.repository.js";
     PrismaService,
     DatabaseDriver,
     DatabaseDatasetRepository,
-    RetailOrderDatasetRepository,
-    StorageTurnoverDatasetRepository,
-    OrderProfitReportDatasetRepository,
-    SgStorageDatasetRepository,
+    DemoDatasetRepository,
     UploadedDatasetRepository,
     DatasetCatalogRepository,
     DatasetService,

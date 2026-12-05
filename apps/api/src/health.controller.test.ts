@@ -3,11 +3,7 @@ import { Test } from "@nestjs/testing";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AppModule } from "./app.module.js";
-import {
-  OrderProfitReportDatasetRepository,
-  RetailOrderDatasetRepository,
-  StorageTurnoverDatasetRepository,
-} from "./datasets/retail-order-dataset.repository.js";
+import { DemoDatasetRepository } from "./datasets/demo-dataset.repository.js";
 import { DatasetService } from "./datasets/dataset.service.js";
 
 describe("HealthController", () => {
@@ -39,14 +35,10 @@ describe("HealthController", () => {
     }).compile();
 
     const datasets = module.get(DatasetService);
-    const retailOrders = module.get(RetailOrderDatasetRepository);
-    const storageTurnover = module.get(StorageTurnoverDatasetRepository);
-    const orderProfitReport = module.get(OrderProfitReportDatasetRepository);
+    const demoDatasets = module.get(DemoDatasetRepository);
 
     expect(datasets).toBeInstanceOf(DatasetService);
-    expect(retailOrders).toBeInstanceOf(RetailOrderDatasetRepository);
-    expect(storageTurnover).toBeInstanceOf(StorageTurnoverDatasetRepository);
-    expect(orderProfitReport).toBeInstanceOf(OrderProfitReportDatasetRepository);
+    expect(demoDatasets).toBeInstanceOf(DemoDatasetRepository);
 
     await module.close();
   });

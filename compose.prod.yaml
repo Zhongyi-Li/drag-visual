@@ -29,8 +29,6 @@ services:
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       DATABASE_CONNECTION_KEY: ${DATABASE_CONNECTION_KEY:-}
-      BUSINESS_API_BASE_URL: ${BUSINESS_API_BASE_URL:-}
-      RETAIL_MYSQL_URL: ${RETAIL_MYSQL_URL:-}
     volumes:
       - drag_visual_api_runtime:/app/.runtime
     healthcheck:
